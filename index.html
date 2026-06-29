@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuesioner Kondisi Kerja & Kesejahteraan Karyawan</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #34495e;
+            --accent-color: #2980b9;
+            --success-color: #27ae60;
+            --background-color: #f5f6fa;
+            --card-background: #ffffff;
+            --text-color: #2f3640;
+            --border-color: #dcdde1;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+        }
+
+        
+        .static-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: var(--card-background);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+            padding: 15px 0;
+            border-bottom: 3px solid var(--primary-color);
+        }
+
+        .header-content {
+            max-width: 850px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .static-header h1 {
+            font-size: 20px;
+            margin: 0 0 5px 0;
+            color: var(--primary-color);
+            text-transform: uppercase;
+            text-align: center;
+            letter-spacing: 0.5px;
+        }
+
+        .static-header .subtitle {
+            font-size: 13px;
+            color: #7f8c8d;
+            margin: 0 0 10px 0;
+            font-style: italic;
+            text-align: center;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            background-color: #e2e8f0;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--accent-color);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        
+        .main-container {
+            max-width: 850px;
+            margin: 140px auto 50px auto; /* Memberi ruang agar tidak tertutup header statis */
+            background: var(--card-background);
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+
+        .section-desc {
+            background: #f8f9fa;
+            padding: 18px;
+            border-left: 5px solid var(--accent-color);
+            margin-bottom: 35px;
+            font-size: 14.5px;
+            border-radius: 0 4px 4px 0;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .question-block {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #f1f2f6;
+        }
+
+        .question-text {
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+
+        /* OPSI LIKERT LUWES & RESPONSIF */
+        .options-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .option-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #f9f9f9;
+            border: 1px solid var(--border-color);
+            padding: 12px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .option-item:hover {
+            background: #ebf3f9;
+            border-color: var(--accent-color);
+        }
+
+        .option-item.selected {
+            background: #d4e6f1;
+            border-color: var(--accent-color);
+            font-weight: bold;
+        }
+
+        .option-item input[type="radio"] {
+            margin-bottom: 8px;
+            transform: scale(1.1);
+            cursor: pointer;
+        }
+
+        .option-item label {
+            font-size: 12px;
+            cursor: pointer;
+            user-select: none;
+            color: #57606f;
+        }
+
+        /* FORM ISIAN DEMOGRAFI */
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--primary-color);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 14.5px;
+            font-family: inherit;
+            transition: border-color 0.2s;
+        }
+
+        .form-control:focus {
+            border-color: var(--accent-color);
+            outline: none;
+        }
+
+        .radio-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 5px;
+        }
+
+        .radio-group label {
+            font-weight: normal;
+            background: #f9f9f9;
+            padding: 10px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .radio-group input {
+            margin-right: 8px;
+        }
+
+        /* NAVIGASI & TOMBOL */
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #f1f2f6;
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            background-color: var(--secondary-color);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        button.btn-secondary {
+            background-color: #95a5a6;
+        }
+
+        button.btn-secondary:hover {
+            background-color: #7f8c8d;
+        }
+
+        .error-message {
+            background-color: #fadbd8;
+            color: #c0392b;
+            padding: 12px;
+            border-radius: 6px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            display: none;
+            text-align: center;
+            border: 1px solid #f5b7b1;
+        }
+
+        
+        .results-section {
+            margin-top: 30px;
+        }
+
+        .dimension-card {
+            background: #fdfefe;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .dimension-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .dimension-title {
+            font-weight: bold;
+            font-size: 16px;
+            color: var(--primary-color);
+        }
+
+        .dimension-score {
+            font-size: 16px;
+            font-weight: bold;
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+
+        .score-low { background: #fadbd8; color: #c0392b; }
+        .score-medium { background: #fdebd0; color: #d35400; }
+        .score-high { background: #d4efdf; color: #27ae60; }
+
+        .chart-track {
+            background: #e5e7eb;
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .chart-fill {
+            height: 100%;
+            border-radius: 6px;
+            width: 0%;
+            transition: width 1s ease;
+        }
+
+        .analysis-text {
+            font-size: 14px;
+            color: #555;
+            background: #f8f9fa;
+            padding: 10px 15px;
+            border-radius: 4px;
+            margin-top: 8px;
+        }
+
+        .action-hub {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        @media print {
+            .static-header, .nav-buttons, .action-hub {
+                display: none !important;
+            }
+            .main-container {
+                margin: 0;
+                box-shadow: none;
+                border: none;
+                padding: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="static-header">
+    <div class="header-content">
+        <h1>Kuesioner Kondisi Kerja & Kesejahteraan Karyawan</h1>
+        <div class="subtitle">Evaluasi Komprehensif Aspek Tuntutan, Sumber Daya, dan Performa Kerja<br>Designer: Iman NB</div>
+        <div class="progress-bar-container" id="progressContainer" style="display:none;">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+    </div>
+</div>
+
+<div class="main-container">
+    <div id="errorMessage" class="error-message">Harap isi seluruh pertanyaan di halaman ini sebelum melanjutkan.</div>
+
+    <form id="jdrForm" onsubmit="event.preventDefault();">
+        
+        <div class="page active" id="pagePassword">
+            <h3>Akses Kuesioner Terproteksi</h3>
+            <div class="section-desc" style="text-align: center;">
+                Silakan masukkan kata sandi akses resmi untuk membuka halaman instrumen kuesioner.
+            </div>
+            <div style="text-align: center; margin: 30px 0;">
+                <input type="password" id="accessPassword" class="form-control" style="max-width: 320px; margin: 0 auto 15px auto; text-align: center;" placeholder="Masukkan Kata Sandi">
+                <button type="button" style="background-color: var(--accent-color);" onclick="verifikasiPasswordAkses()">Buka Akses</button>
+                <div id="passwordError" style="color: #c0392b; font-weight: bold; margin-top: 15px; display: none;">Kata sandi salah atau sudah kedaluwarsa!</div>
+            </div>
+        </div>
+        
+        <div class="page" id="page0">
+            <h3 style="text-align: center; border-bottom: 2px solid var(--primary-color); padding-bottom: 10px;">Panduan & Pemahaman Teoritis Kerangka Kerja Job Demands-Resources (JD-R)</h3>
+            
+            <div id="historyBox" style="margin: 15px 0 25px 0; padding: 18px; border: 2px dashed var(--accent-color); background: #ebf3f9; border-radius: 6px; display: none; text-align: center;">
+                <p style="margin: 0 0 12px 0; font-weight: bold; color: var(--primary-color); font-size: 15px;">Ditemukan Riwayat Hasil Analisis Sebelumnya di Perangkat Ini!</p>
+                <button type="button" style="background-color: var(--success-color); padding: 8px 20px; font-size: 13.5px;" onclick="muatRiwayatAnalisisLokal()">Tampilkan Analisis Terakhir</button>
+                <button type="button" class="btn-secondary" style="padding: 8px 20px; font-size: 13.5px; margin-left: 10px;" onclick="hapusRiwayatAnalisisLokal()">Hapus Riwayat</button>
+            </div>
+
+            <div style="text-align: justify; font-size: 14.5px; color: #333;">
+                <p><strong>1. Pengantar Model Teoretis JD-R</strong><br>
+                Model <em>Job Demands-Resources</em> (JD-R) yang pertama kali diperkenalkan oleh Arnold B. Bakker dan Evangelia Demerouti merupakan salah satu kerangka kerja psikometris terpopuler di dunia dalam bidang psikologi industri, manajemen sumber daya manusia, dan kesehatan kerja. Berbeda dengan model stres kerja konvensional yang cenderung menyamaratakan karakteristik lingkungan kerja pada semua bidang, model JD-R menyatakan bahwa apa pun jenis pekerjaan atau industrinya, lingkungan kerja tersebut dapat dikelompokkan ke dalam dua kategori utama mendasar: <strong>Tuntutan Pekerjaan (Job Demands)</strong> dan <strong>Sumber Daya Pekerjaan (Job Resources)</strong>.</p>
+                
+                <p><strong>2. Mengetahui Perbedaan Tuntutan dan Sumber Daya Pekerjaan</strong><br>
+                <ul>
+                    <li><strong>Tuntutan Pekerjaan (Job Demands):</strong> Merujuk pada aspek fisik, psikologis, sosial, atau organisasional dari sebuah pekerjaan yang memerlukan usaha fisik serta mental secara berkelanjutan. Tuntutan ini tidak selalu berdampak buruk, namun jika karyawan gagal melakukan pemulihan energi, tuntutan tersebut berubah menjadi tekanan pemicu stres kerja. Contoh variabel dalam kuesioner ini meliputi tingginya volume beban kerja, desakan urgensi waktu operasional, beban gesekan emosional dengan klien/rekan, benturan birokrasi, dan ketidakjelasan konflik peran.</li>
+                    <li><strong>Sumber Daya Pekerjaan (Job Resources):</strong> Merujuk pada aspek fisik, psikologis, sosial, atau organisasional yang berfungsi membantu karyawan dalam mencapai target pekerjaan harian, mengurangi tingkat keparahan beban akibat tuntutan kerja, serta menstimulasi pertumbuhan karir dan pembelajaran pribadi. Contoh elemen pendukung ini mencakup tingkat otonomi pengambilan keputusan, dukungan sosial dari rekan sejawat, kejelasan umpan balik umpan balik kinerja, kualitas kepemimpinan atasan langsung, serta ruang pengembangan diri.</li>
+                </ul>
+                </p>
+
+                <p><strong>3. Prinsip Jalur Ganda Psikologis (Dual Pathways)</strong><br>
+                Kerangka kerja JD-R bekerja melalui dua buah mekanisme atau proses psikologis independen yang saling memengaruhi kondisi karyawan:
+                <ol>
+                    <li><strong>Jalur Penurunan Kesehatan (Health Impairment Process):</strong> Jalur ini menjelaskan bahwa tingginya tuntutan pekerjaan yang kronis tanpa diimbangi waktu istirahat memadai akan menguras cadangan energi mental and fisik karyawan secara konstan. Dampak akumulasi jangka panjang dari proses ini adalah munculnya keletihan psikis ekstrem (<em>Exhaustion/Burnout</em>), gangguan kesehatan jasmani, serta penurunan drastis kualitas produktivitas perusahaan.</li>
+                    <li><strong>Jalur Motivasional (Motivational Process):</strong> Jalur ini menjelaskan bahwa ketersediaan sumber daya pekerjaan yang melimpah bertindak sebagai katalis peningkatan motivasi intrinsik dan ekstrinsik. Adanya dukungan fasilitas kerja, apresiasi atasan, dan kebebasan berekspresi akan memicu kondisi keterikatan kerja (<em>Work Engagement</em>) yang prima. Karyawan yang terikat tinggi akan menampilkan antusiasme harian, dedikasi penuh, serta performa hasil kerja yang luar biasa, baik dalam batas tanggung jawab formal (<em>In-Role Performance</em>) maupun kontribusi sukarela (<em>Extra-Role Performance</em>).</li>
+                </ol>
+                </p>
+
+                <p><strong>4. Peran Sumber Daya Pribadi & Perilaku Proaktif (Job Crafting)</strong><br>
+                Pada perkembangannya, model JD-R turut menyertakan aspek internal manusia yang dikenal dengan istilah <strong>Sumber Daya Pribadi (Personal Resources)</strong>, seperti keyakinan atas kompetensi pemecahan masalah (<em>Self-Efficacy</em>) dan tingkat optimisme harian. Karyawan dengan sumber daya pribadi prima terbukti lebih tangguh dan resiliens menghadapi tekanan. Selain itu, model ini mengakomodasi tindakan proaktif modifikasi tugas secara mandiri (<em>Job Crafting</em>), di mana karyawan secara sadar berinisiatif mengubah atau menyesuaikan alur tuntutan dan sumber daya mereka agar selaras dengan kapasitas pribadi demi mewujudkan kesejahteraan kerja yang berkelanjutan.</p>
+            </div>
+
+            <div class="section-desc" style="margin-top: 25px;">
+                <strong>Pedoman Pengisian Kuesioner:</strong>
+                <ul>
+                    <li>Instrumen ini terdiri atas 107 butir evaluasi kondisi kerja utama dan 11 indikator profil demografi.</li>
+                    <li>Isilah instrumen secara jujur, objektif, dan mandiri berdasarkan apa yang benar-benar Anda rasakan sehari-hari.</li>
+                    <li>Aplikasi ini tidak merekam data nama subjek guna menjamin kerahasiaan penuh dan asas anonimitas responden.</li>
+                    <li>Pastikan tidak ada butir pertanyaan pilihan ganda yang terlewatkan agar hasil kalkulasi skoring akhir akurat.</li>
+                </ul>
+            </div>
+            <div style="text-align: center; margin-top: 35px;">
+                <button type="button" onclick="navigateToPage(1)">Mulai Pengisian Kuesioner</button>
+            </div>
+        </div>
+
+        <div class="page" id="page1">
+            <h2>Bagian 1: Fleksibilitas & Beban Kerja Operasional</h2>
+            <div class="section-desc">Evaluasi mengenai kebebasan mengambil keputusan kerja, ritme kerja, serta tuntutan konsentrasi harian.</div>
+            
+            <div style="margin-bottom: 25px; padding: 15px; background: #fcf8e3; border: 1px solid #fbeed5; border-radius: 6px; display: flex; gap: 15px; justify-content: center; align-items: center;">
+                <span style="font-size: 14px; font-weight: 600; color: #b94a48;">Mode Pengujian:</span>
+                <button type="button" style="background-color: #f39c12; padding: 8px 18px; font-size: 13.5px;" onclick="isiDataSampelDummy()">Isi Data Sampel (Dummy)</button>
+                <button type="button" style="background-color: #7f8c8d; padding: 8px 18px; font-size: 13.5px;" onclick="hapusDataSampelDummy()">Clear Data Sampel</button>
+            </div>
+
+            <div id="questionsContainerPage1"></div>
+            <div class="nav-buttons">
+                <button type="button" class="btn-secondary" onclick="navigateToPage(0)">Kembali</button>
+                <button type="button" style="background-color: #e74c3c;" onclick="resetKuesioner()">Kosongkan Isian</button>
+                <button type="button" onclick="navigateToPage(2)">Selanjutnya</button>
+            </div>
+        </div>
+
+        <div class="page" id="page2">
+            <h2>Bagian 2: Tuntutan Emosional & Konflik Harapan</h2>
+            <div class="section-desc">Evaluasi mengenai tingkat gesekan emosional dengan rekan/klien, kejelasan umpan balik, serta benturan birokrasi di tempat kerja.</div>
+            <div id="questionsContainerPage2"></div>
+            <div class="nav-buttons">
+                <button type="button" class="btn-secondary" onclick="navigateToPage(1)">Kembali</button>
+                <button type="button" style="background-color: #e74c3c;" onclick="resetKuesioner()">Kosongkan Isian</button>
+                <button type="button" onclick="navigateToPage(3)">Selanjutnya</button>
+            </div>
+        </div>
+
+        <div class="page" id="page3">
+            <h2>Bagian 3: Interaksi Atasan & Optimalisasi Kompetensi</h2>
+            <div class="section-desc">Evaluasi terhadap kualitas kepemimpinan atasan, ruang tumbuh karir, serta pemanfaatan potensi terbaik Anda.</div>
+            <div id="questionsContainerPage3"></div>
+            <div class="nav-buttons">
+                <button type="button" class="btn-secondary" onclick="navigateToPage(2)">Kembali</button>
+                <button type="button" style="background-color: #e74c3c;" onclick="resetKuesioner()">Kosongkan Isian</button>
+                <button type="button" onclick="navigateToPage(4)">Selanjutnya</button>
+            </div>
+        </div>
+
+        <div class="page" id="page4">
+            <h2>Bagian 4: Keterikatan Kerja & Output Kinerja</h2>
+            <div class="section-desc">Evaluasi antusiasme psikologis kerja, indikasi kelelahan fisik-mental, serta pemenuhan target standar tugas perusahaan.</div>
+            <div id="questionsContainerPage4"></div>
+            <div class="nav-buttons">
+                <button type="button" class="btn-secondary" onclick="navigateToPage(3)">Kembali</button>
+                <button type="button" style="background-color: #e74c3c;" onclick="resetKuesioner()">Kosongkan Isian</button>
+                <button type="button" onclick="navigateToPage(5)">Selanjutnya</button>
+            </div>
+        </div>
+
+        <div class="page" id="page5">
+            <h2>Bagian 5: Modifikasi Perilaku & Keyakinan Diri</h2>
+            <div class="section-desc">Evaluasi tindakan proaktif memodifikasi tugas (job crafting), kecenderungan menghambat performa, keyakinan pemecahan masalah, dan optimisme masa depan.</div>
+            <div id="questionsContainerPage5"></div>
+            <div class="nav-buttons">
+                <button type="button" class="btn-secondary" onclick="navigateToPage(4)">Kembali</button>
+                <button type="button" style="background-color: #e74c3c;" onclick="resetKuesioner()">Kosongkan Isian</button>
+                <button type="button" onclick="navigateToPage(6)">Selanjutnya</button>
+            </div>
+        </div>
+
+        <div class="page" id="page6">
+            <h2>Bagian 6: Profil Demografi Responden</h2>
+            <div class="section-desc">Bagian akhir untuk memetakan segmentasi latar belakang demi kepentingan validitas olah data silang statistik.</div>
+            
+            <div class="form-group">
+                <label>108. Jenis Kelamin</label>
+                <div class="radio-group">
+                    <label><input type="radio" name="gender" value="Pria"> Pria</label>
+                    <label><input type="radio" name="gender" value="Wanita"> Wanita</label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>109. Tahun Lahir</label>
+                <input type="number" name="birth" class="form-control" min="1940" max="2015" placeholder="Contoh: 1992">
+            </div>
+
+            <div class="form-group">
+                <label>110. Status Pernikahan</label>
+                <select name="marstat" class="form-control">
+                    <option value="">-- Pilih --</option>
+                    <option value="Menikah, tidak ada anak">Menikah, tidak ada anak di rumah</option>
+                    <option value="Menikah, ada anak">Menikah, ada anak di rumah</option>
+                    <option value="Lajang, tidak ada anak">Lajang, tidak ada anak di rumah</option>
+                    <option value="Lajang, ada anak">Lajang, ada anak di rumah</option>
+                    <option value="Tinggal dengan orang tua">Tinggal dengan orang tua</option>
+                    <option value="Lainnya">Lainnya</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>111. Tingkat Pendidikan Terakhir</label>
+                <select name="educ" class="form-control">
+                    <option value="">-- Pilih --</option>
+                    <option value="SMA Sederajat">SMA / SMK / Sederajat</option>
+                    <option value="Diploma">Diploma (D1 - D4)</option>
+                    <option value="Sarjana S1">Sarjana (S1)</option>
+                    <option value="Magister S2">Magister (S2)</option>
+                    <option value="Doktor S3">Doktor (S3)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>112. Status Kontrak Kerja</label>
+                <div class="radio-group">
+                    <label><input type="radio" name="fulltime" value="Penuh Waktu"> Karyawan Tetap / Penuh Waktu</label>
+                    <label><input type="radio" name="fulltime" value="Paruh Waktu"> Paruh Waktu (Part-time)</label>
+                    <label><input type="radio" name="fulltime" value="Kontrak Proyek"> Kontrak / Berbasis Proyek</label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>113. Karakteristik Utama Tugas Anda</label>
+                <div class="radio-group">
+                    <label><input type="radio" name="nature" value="Berinteraksi dengan Manusia"> Dominan berinteraksi dengan orang/klien</label>
+                    <label><input type="radio" name="nature" value="Memproses Informasi"> Dominan memproses data/informasi</label>
+                    <label><input type="radio" name="nature" value="Mengoperasikan Benda"> Dominan mengoperasikan alat/benda fisik</label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>114. Nama Perusahaan / Organisasi</label>
+                <input type="text" name="nameorg" class="form-control" placeholder="Isi nama instansi">
+            </div>
+
+            <div class="form-group">
+                <label>115. Nama Divisi / Departemen</label>
+                <input type="text" name="namedepa" class="form-control" placeholder="Isi nama bagian unit kerja">
+            </div>
+
+            <div class="form-group">
+                <label>116. Jumlah Jam Kerja per Minggu (Sesuai Ketentuan)</label>
+                <input type="number" name="hours" class="form-control" min="1" max="100" placeholder="Contoh: 40">
+            </div>
+
+            <div class="form-group">
+                <label>117. Tahun Mulai Bekerja di Perusahaan Ini</label>
+                <input type="number" name="tenure" class="form-control" min="1960" max="2026" placeholder="Contoh: 2021">
+            </div>
+
+            <div class="form-group">
+                <label>118. Jumlah Bawahan Langsung yang Anda Supervisi</label>
+                <select name="supervi" class="form-control">
+                    <option value="">-- Pilih --</option>
+                    <option value="Tidak ada">Tidak ada</option>
+                    <option value="1-2 orang">1 - 2 orang</option>
+                    <option value="3-5 orang">3 - 5 orang</option>
+                    <option value="6-10 orang">6 - 10 orang</option>
+                    <option value="11-25 orang">11 - 25 orang</option>
+                    <option value="Lebih dari 25 orang">Lebih dari 25 orang</option>
+                </select>
+            </div>
+
+            <div class="nav-buttons">
+                <button type="button" class="btn-secondary" onclick="navigateToPage(5)">Kembali</button>
+                <button type="button" style="background-color: #e74c3c;" onclick="resetKuesioner()">Kosongkan Isian</button>
+                <button type="button" style="background-color: var(--success-color);" onclick="prosesSkoringAnalisis()">Kalkulasi & Selesai</button>
+            </div>
+        </div>
+
+        <div class="page" id="page7">
+            <h2>Laporan Analisis Kondisi Kerja Kerja Anda</h2>
+            <div class="section-desc">Berikut adalah visualisasi kalkulasi dan interpretasi psikometris kondisi kerja Anda berdasarkan kerangka model kuesioner komprehensif.</div>
+            
+            <div class="results-section" id="resultsOutput"></div>
+            
+            <div class="action-hub">
+                <button type="button" class="btn-secondary" onclick="navigateToPage(0)">Kembali ke Awal</button>
+                <button type="button" id="downloadCsvBtn" style="background-color: var(--accent-color);">Simpan Data Mentah (CSV)</button>
+                <button type="button" id="printReportBtn" style="background-color: var(--primary-color);">Cetak / Simpan Laporan (PDF)</button>
+            </div>
+        </div>
+
+    </form>
+</div>
+
+<script>
+    
+    const scale5Standard = {1: "Tidak Pernah", 2: "Jarang", 3: "Kadang-kadang", 4: "Sering", 5: "Sangat Sering"};
+    const scale5Agree = {1: "Sangat Tidak Setuju", 2: "Tidak Setuju", 3: "Netral / Ragu", 4: "Setuju", 5: "Sangat Setuju"};
+    const scale5Optim = {1: "Sangat Tidak Setuju", 2: "Tidak Setuju", 3: "Netral", 4: "Setuju", 5: "Sangat Setuju"};
+    const scale4Exhaustion = {1: "Sangat Tidak Setuju", 2: "Tidak Setuju", 3: "Setuju", 4: "Sangat Setuju"};
+    const scale4SE = {1: "Sama Sekali Salah", 2: "Hampir Benar", 3: "Agak Benar", 4: "Sangat Benar"};
+    const scale7Engagement = {0: "Tidak Pernah", 1: "Hampir Tidak Pernah", 2: "Jarang", 3: "Kadang-kadang", 4: "Sering", 5: "Sangat Sering", 6: "Selalu"};
+    const scale7Strengths = {0: "Hampir Tidak Pernah", 1: "Jarang", 2: "Sesekali", 3: "Kadang-kadang", 4: "Seringkali", 5: "Biasanya", 6: "Hampir Selalu"};
+    const scale7Performance = {0: "Sama Sekali Tidak Sesuai", 1: "Hampir Tidak Sesuai", 2: "Agak Sesuai", 3: "Cukup Sesuai", 4: "Sesuai", 5: "Sangat Sesuai", 6: "Sepenuhnya Sesuai"};
+
+    
+    const questions = [
+        // Page 1 Items
+        { id: 1, page: 1, text: "Apakah Anda memiliki fleksibilitas menetapkan cara eksekusi pekerjaan?", label: "auto1", scale: scale5Standard, dimension: "auto" },
+        { id: 2, page: 1, text: "Apakah Anda memegang kendali penuh atas alur penyelesaian tugas Anda?", label: "auto2", scale: scale5Standard, dimension: "auto" },
+        { id: 3, page: 1, text: "Apakah Anda dilibatkan dalam pengambilan keputusan strategis terkait ruang lingkup kerja Anda?", label: "auto3", scale: scale5Standard, dimension: "auto" },
+        { id: 4, page: 1, text: "Apakah Anda dituntut untuk bekerja dengan ritme kecepatan yang tinggi?", label: "wp1", scale: scale5Standard, dimension: "wp" },
+        { id: 5, page: 1, text: "Apakah beban volume tugas yang diberikan kepada Anda terasa terlalu berlebihan?", label: "wp2", scale: scale5Standard, dimension: "wp" },
+        { id: 6, page: 1, text: "Seberapa sering Anda terpaksa memeras energi ekstra demi mengejar batas waktu (deadline)?", label: "wp3", scale: scale5Standard, dimension: "wp" },
+        { id: 7, page: 1, text: "Apakah Anda merasa terus-menerus bekerja di bawah tekanan urgensi waktu?", label: "wp4", scale: scale5Standard, dimension: "wp" },
+        { id: 8, page: 1, text: "Apakah alur pekerjaan Anda menuntut konsentrasi pikiran yang intens dan mendalam?", label: "cogn1", scale: scale5Standard, dimension: "cogn" },
+        { id: 9, page: 1, text: "Apakah tugas harian Anda membutuhkan tingkat ketelitian atau presisi yang sangat tinggi?", label: "cogn2", scale: scale5Standard, dimension: "cogn" },
+        { id: 10, page: 1, text: "Apakah Anda merasakan tanggung jawab kerja Anda membebani beban mental secara signifikan?", label: "cogn3", scale: scale5Standard, dimension: "cogn" },
+        { id: 11, page: 1, text: "Apakah operasional kerja mengharuskan fokus perhatian Anda terjaga secara konstan tanpa jeda?", label: "cogn4", scale: scale5Standard, dimension: "cogn" },
+        { id: 12, page: 1, text: "Apabila menemui jalan buntu, apakah Anda bisa dengan mudah meminta bantuan kepada rekan sejawat?", label: "soc1", scale: scale5Standard, dimension: "soc" },
+        { id: 13, page: 1, text: "Apakah Anda dapat mengandalkan kebersamaan rekan kerja untuk mendukung Anda saat krisis kerja melanda?", label: "soc2", scale: scale5Standard, dimension: "soc" },
+        { id: 14, page: 1, text: "Di lingkungan kerja saat ini, apakah Anda merasa keberadaan Anda dihormati dan dihargai oleh tim?", label: "soc3", scale: scale5Standard, dimension: "soc" },
+
+        // Page 2 Items
+        { id: 15, page: 2, text: "Apakah tuntutan pekerjaan Anda menguras energi emosional secara mendalam?", label: "mo1", scale: scale5Standard, dimension: "emo" },
+        { id: 16, page: 2, text: "Saat bekerja, seberapa sering Anda dihadapkan pada situasi yang menyentuh sisi personal emosi Anda?", label: "emo2", scale: scale5Standard, dimension: "emo" },
+        { id: 17, page: 2, text: "Apakah Anda dituntut beroperasi dalam lingkungan kerja yang sarat dengan ketegangan emosi?", label: "emo3", scale: scale5Standard, dimension: "emo" },
+        { id: 18, page: 2, text: "Dalam keseharian kerja, apakah Anda terpaksa melayani rekan atau klien yang terus mengeluh?", label: "emo4", scale: scale5Standard, dimension: "emo" },
+        { id: 19, page: 2, text: "Apakah Anda diwajibkan menghadapi tuntutan perilaku dari klien/mitra yang sangat menyulitkan?", label: "emo5", scale: scale5Standard, dimension: "emo" },
+        { id: 20, page: 2, text: "Apakah Anda harus menghadapi klien/rekan internal yang tidak memperlakukan Anda dengan rasa hormat dan kesopanan yang semestinya?", label: "emo6", scale: scale5Standard, dimension: "emo" },
+        { id: 21, page: 2, text: "Saya menerima informasi yang cukup tentang tujuan pekerjaan saya.", label: "feedb1", scale: scale5Standard, dimension: "feedb" },
+        { id: 22, page: 2, text: "My job offers me opportunities to find out how well I do my work.", label: "feedb2", scale: scale5Standard, dimension: "feedb" },
+        { id: 23, page: 2, text: "Saya menerima informasi yang cukup tentang hasil pekerjaan saya.", label: "feedb3", scale: scale5Standard, dimension: "feedb" },
+        { id: 24, page: 2, text: "Saya kerap menerima instruksi penugasan yang saling bertabrakan dari beberapa pihak berwenang.", label: "rolcon1", scale: scale5Agree, dimension: "rolcon" },
+        { id: 25, page: 2, text: "Sangat mustahil bagi saya untuk memuaskan ekspektasi kerja yang saling bertentangan di tim ini.", label: "rolcon2", scale: scale5Agree, dimension: "rolcon" },
+        { id: 26, page: 2, text: "Arah keinginan dan target yang dipatok oleh rekan-rekan kerja saya cenderung saling berbenturan.", label: "rolcon3", scale: scale5Agree, dimension: "rolcon" },
+        { id: 27, page: 2, text: "Berbagai divisi di internal instansi menaruh ekspektasi yang berlawanan terhadap peran profesi saya.", label: "rolcon4", scale: scale5Agree, dimension: "rolcon" },
+        { id: 28, page: 2, text: "Rutinitas kerja saya dipersulit oleh kendala dan kerumitan urusan administrasi.", label: "hassle1", scale: scale5Agree, dimension: "hassle" },
+        { id: 29, page: 2, text: "Saya harus melewati banyak proses berbelit untuk sekadar menuntaskan sebuah tugas kecil.", label: "hassle2", scale: scale5Agree, dimension: "hassle" },
+        { id: 30, page: 2, text: "Saya terjebak dalam lingkaran birokrasi kaku (red tape) untuk menyelesaikan tanggung jawab harian.", label: "hassle3", scale: scale5Agree, dimension: "hassle" },
+        { id: 31, page: 2, text: "Saya kerap kali diinterupsi oleh kendala operasional tak terduga yang merusak ritme kerja.", label: "hassle4", scale: scale5Agree, dimension: "hassle" },
+        { id: 32, page: 2, text: "Terlalu banyak kerumitan tak esensial yang harus saya hadapi demi menyelesaikan pekerjaan pokok.", label: "hassle5", scale: scale5Agree, dimension: "hassle" },
+
+        // Page 3 Items
+        { id: 33, page: 3, text: "Atasan langsung saya memberikan konfirmasi umpan balik yang jelas perihal kepuasan kerja saya.", label: "coach1", scale: scale5Standard, dimension: "coach" },
+        { id: 34, page: 3, text: "Atasan saya menaruh atensi dan empati terhadap kendala pribadi maupun aspirasi karir saya.", label: "coach2", scale: scale5Standard, dimension: "coach" },
+        { id: 35, page: 3, text: "Saya merasa keberadaan kontribusi saya diapresiasi secara tulus oleh atasan langsung.", label: "coach3", scale: scale5Standard, dimension: "coach" },
+        { id: 36, page: 3, text: "Atasan saya bersedia mengerahkan otoritasnya demi membantu memecahkan hambatan tugas saya.", label: "coach4", scale: scale5Standard, dimension: "coach" },
+        { id: 37, page: 3, text: "Hubungan atasan dengan saya terjalin secara kekeluargaan, suportif, dan sangat terbuka.", label: "coach5", scale: scale5Standard, dimension: "coach" },
+        { id: 38, page: 3, text: "Struktur peran tugas saya membuka ruang lebar untuk memaksimalkan bakat terbaik diri saya.", label: "oppor1", scale: scale5Agree, dimension: "oppor" },
+        { id: 39, page: 3, text: "Di instansi ini, saya mendapatkan sarana pendukung yang cukup untuk bertumbuh secara profesional.", label: "oppor2", scale: scale5Agree, dimension: "oppor" },
+        { id: 40, page: 3, text: "Pekerjaan saya menantang saya untuk terus memperluas keahlian dan mempelajari ilmu baru.", label: "oppor3", scale: scale5Agree, dimension: "oppor" },
+        { id: 41, page: 3, text: "Saya berinisiatif memburu jenis penugasan kerja yang selaras dengan kompetensi keahlian saya.", label: "strength1", scale: scale7Strengths, dimension: "strength" },
+        { id: 42, page: 3, text: "Saya mengerahkan segala poin kekuatan keahlian saya saat menyelesaikan tanggung jawab kerja.", label: "strength2", scale: scale7Strengths, dimension: "strength" },
+        { id: 43, page: 3, text: "Saya berupaya mengeksplorasi potensi bakat diri sedalam mungkin dalam peran profesi ini.", label: "strength3", scale: scale7Strengths, dimension: "strength" },
+        { id: 44, page: 3, text: "Saya mengorganisasikan teknis kerja agar selaras dengan keunggulan pribadi yang saya miliki.", label: "strength4", scale: scale7Strengths, dimension: "strength" },
+        { id: 45, page: 3, text: "Bakat alami saya menjadi fondasi utama dalam merampungkan tugas-tugas di kantor.", label: "strength5", scale: scale7Strengths, dimension: "strength" },
+        { id: 46, page: 3, text: "Di tempat kerja, fokus atensi saya terarah penuh pada aspek tugas yang terbukti saya kuasai.", label: "strength6", scale: scale7Strengths, dimension: "strength" },
+        { id: 47, page: 3, text: "Dalam pekerjaan harian, saya memaksimalkan kelebihan potensial yang saya miliki.", label: "strength7", scale: scale7Strengths, dimension: "strength" },
+        { id: 48, page: 3, text: "Kelebihan kapabilitas saya menjadi modal utama dalam mencetak keunggulan kerja.", label: "strength8", scale: scale7Strengths, dimension: "strength" },
+        { id: 49, page: 3, text: "Saya aktif menciptakan peluang kerja dengan cara yang paling cocok dengan keahlian dominan saya.", label: "strength9", scale: scale7Strengths, dimension: "strength" },
+
+        // Page 4 Items
+        { id: 50, page: 4, text: "Saat berada di lingkungan kerja, saya merasa kondisi psikis saya penuh dengan suntikan energi.", label: "WE1", scale: scale7Engagement, dimension: "WE" },
+        { id: 51, page: 4, text: "Menjalani rutinitas pekerjaan ini membuat fisik saya merasa segar, bugar, dan berstamina.", label: "WE2", scale: scale7Engagement, dimension: "WE" },
+        { id: 52, page: 4, text: "Saya memiliki kobaran antusiasme dan gairah yang sangat tinggi terhadap profesi saat ini.", label: "WE3", scale: scale7Engagement, dimension: "WE" },
+        { id: 53, page: 4, text: "Aktivitas penugasan kerja saya menjadi sumber inspirasi bermakna dalam hidup saya.", label: "WE4", scale: scale7Engagement, dimension: "WE" },
+        { id: 54, page: 4, text: "Ketika bangun di pagi hari, timbul dorongan kuat dan hassat senang untuk segera berangkat bekerja.", label: "WE5", scale: scale7Engagement, dimension: "WE" },
+        { id: 55, page: 4, text: "Saya merasakan kepuasan batin yang mendalam ketika tenggelam dalam kesibukan kerja yang padat.", label: "WE6", scale: scale7Engagement, dimension: "WE" },
+        { id: 56, page: 4, text: "Saya merasa bangga terhadap karya dan kualitas pekerjaan yang saya hasilkan.", label: "WE7", scale: scale7Engagement, dimension: "WE" },
+        { id: 57, page: 4, text: "Perhatian saya terserap total dan menyatu secara penuh ke dalam jalinan aktivitas tugas kantor.", label: "WE8", scale: scale7Engagement, dimension: "WE" },
+        { id: 58, page: 4, text: "Waktu terasa berlalu begitu cepat karena saya sangat menikmati keasyikan menuntaskan tugas.", label: "WE9", scale: scale7Engagement, dimension: "WE" },
+        { id: 59, page: 4, text: "Ada hari-hari di mana fisik saya sudah didera rasa letih ekstrem bahkan sebelum menginjakkan kaki di kantor.", label: "EX1", scale: scale4Exhaustion, dimension: "EX" },
+        { id: 60, page: 4, text: "Seusai kerja, saya memerlukan durasi istirahat yang jauh lebih panjang agar kondisi kebugaran saya kembali normal.", label: "EX2", scale: scale4Exhaustion, dimension: "EX" },
+        { id: 61, page: 4, text: "Selama jam operasional kantor berlangsung, saya kerap merasa daya emosional saya terkuras habis.", label: "EX3", scale: scale4Exhaustion, dimension: "EX" },
+        { id: 62, page: 4, text: "Ketika jam kerja berakhir, kondisi tubuh saya biasanya berada dalam tingkat kelelahan yang sangat parah.", label: "EX4", scale: scale4Exhaustion, dimension: "EX" },
+        { id: 63, page: 4, text: "Saya dengan sukarela membantu menangani beban kerja rekan yang baru kembali setelah cuti/absen panjang.", label: "extra1", scale: scale7Performance, dimension: "extra" },
+        { id: 64, page: 4, text: "Saya secara konsisten berhasil merealisasikan seluruh kuota dan target capaian kerja utama posisi saya.", label: "inrole1", scale: scale7Performance, dimension: "inrole" },
+        { id: 65, page: 4, text: "Segala parameter kualitas dan standar baku baku organisasi berhasil saya penuhi dengan baik.", label: "inrole2", scale: scale7Performance, dimension: "inrole" },
+        { id: 66, page: 4, text: "Saya sigap mendampingi dan meringankan tugas rekan tim yang sedang didera tekanan performa tinggi.", label: "extra2", scale: scale7Performance, dimension: "extra" },
+        { id: 67, page: 4, text: "Anda memenuhi seluruh kualifikasi persyaratan dan deskripsi utama dari posisi jabatan Anda.", label: "inrole3", scale: scale7Performance, dimension: "inrole" },
+        { id: 68, page: 4, text: "Saya bersedia meluangkan waktu mengurus hal di luar kewajiban resmi demi akselerasi kemajuan instansi.", label: "extra3", scale: scale7Performance, dimension: "extra" },
+
+        // Page 5 Items
+        { id: 69, page: 5, text: "Saya senantiasa memastikan pemanfaatan keahlian saya berjalan di level kapasitas tertingginya.", label: "JC01", scale: scale5Standard, dimension: "JC" },
+        { id: 70, page: 5, text: "Saya membatasi kontak dengan orang-orang yang problem pribadinya berisiko mendistorsi kestabilan emosi saya.", label: "JC02", scale: scale5Standard, dimension: "JC" },
+        { id: 71, page: 5, text: "Saya aktif berkonsultasi dan menyerap bimbingan dari rekan sejawat untuk perbaikan metode kerja.", label: "JC03", scale: scale5Standard, dimension: "JC" },
+        { id: 72, page: 5, text: "Saya mengalokasikan energi mandiri demi mengasah kematangan kompetensi profesional saya.", label: "JC04", scale: scale5Standard, dimension: "JC" },
+        { id: 73, page: 5, text: "Apabila muncul inovasi metode terbaru, saya tergerak menjadi pionir yang pertama mengujinya.", label: "JC05", scale: scale5Standard, dimension: "JC" },
+        { id: 74, page: 5, text: "Saya proaktif meminta evaluasi berkala kepada pimpinan untuk mengukur efektivitas kerja saya.", label: "JC06", scale: scale5Standard, dimension: "JC" },
+        { id: 75, page: 5, text: "Saya menentukan arah kebijakan mandiri perihal teknis penyelesaian tugas yang menjadi tanggung jawab saya.", label: "JC07", scale: scale5Standard, dimension: "JC" },
+        { id: 76, page: 5, text: "Saya memilah alur koordinasi agar terhindar dari kewajiban memutus perkara problematik sendirian.", label: "JC08", scale: scale5Standard, dimension: "JC" },
+        { id: 77, page: 5, text: "Saya selalu mengalokasikan waktu di sela kesibukan kantor untuk menyerap informasi keahlian baru.", label: "JC09", scale: scale5Standard, dimension: "JC" },
+        { id: 78, page: 5, text: "Saya terbuka mencari masukan evaluatif dari luar lingkungan internal demi objektivitas output saya.", label: "JC10", scale: scale5Standard, dimension: "JC" },
+        { id: 79, page: 5, text: "Saya merestrukturisasi porsi beban tugas agar intensitas tekanan psikososial kantor tidak berlebihan.", label: "JC11", scale: scale5Standard, dimension: "JC" },
+        { id: 80, page: 5, text: "Saya menjadikan keteladanan atasan sebagai motor pendorong inspirasi arah gerak karir saya.", label: "JC12", scale: scale5Standard, dimension: "JC" },
+        { id: 81, page: 5, text: "Saya bersedia mengemban instruksi tambahan ekstra meskipun tidak dijanjikan bonus finansial khusus.", label: "JC13", scale: scale5Standard, dimension: "JC" },
+        { id: 82, page: 5, text: "Saya gigih menempa kelemahan kompetensi saya agar bertransformasi menjadi sebuah aset kapabilitas.", label: "JC14", scale: scale5Standard, dimension: "JC" },
+        { id: 83, page: 5, text: "Saya membatasi ruang interaksi dengan pihak-pihak yang mematok ekspektasi target secara tidak rasional.", label: "JC15", scale: scale5Standard, dimension: "JC" },
+        { id: 84, page: 5, text: "Di kala beban kerja sedang lengang, saya memanfaatkan peluang itu untuk menggagas inovasi proyek baru.", label: "JC16", scale: scale5Standard, dimension: "JC" },
+        { id: 85, page: 5, text: "Saya meminta bimbingan intensif empati (*mentoring*) dari atasan guna menyelaraskan eksekusi strategi.", label: "JC17", scale: scale5Standard, dimension: "JC" },
+        { id: 86, page: 5, text: "Saya memodifikasi alur tugas sedemikian rupa agar terhindar dari ancaman kelelahan psikis (burnout).", label: "JC18", scale: scale5Standard, dimension: "JC" },
+        { id: 87, page: 5, text: "Saya menantang diri mencari benang merah keterkaitan makro antardivisi demi pemecahan isu.", label: "JC19", scale: scale5Standard, dimension: "JC" },
+        { id: 88, page: 5, text: "Saat muncul wacana agenda strategis instansi, saya menawarkan diri menjadi motor penggerak awal.", label: "JC20", scale: scale5Standard, dimension: "JC" },
+        { id: 89, page: 5, text: "Saya menjadwalkan pembagian konsentrasi agar pikiran tidak dipaksa fokus terlalu lama tanpa relaksasi.", label: "JC21", scale: scale5Standard, dimension: "JC" },
+        { id: 90, page: 5, text: "Saya mengidap kecenderungan menunda pengerjaan tugas mendesak hingga detik-detik akhir.", label: "hand01", scale: scale5Standard, dimension: "hand" },
+        { id: 91, page: 5, text: "Saya kerap melakukan kekeliruan berulang atau kesalahan ceroboh dalam output operasional.", label: "hand02", scale: scale5Standard, dimension: "hand" },
+        { id: 92, page: 5, text: "Pola penyampaian informasi saya sering memicu kebingungan atau disinformasi di dalam tim kerja.", label: "hand03", scale: scale5Standard, dimension: "hand" },
+        { id: 93, page: 5, text: "Saya menimbun beban pekerjaan sehingga memicu hambatan penumpukan alur (*backlog*).", label: "hand04", scale: scale5Standard, dimension: "hand" },
+        { id: 94, page: 5, text: "Saya menyadari bahwa ritme kerja atau kebiasaan saya sesekali memicu ketegangan stres bagi rekan.", label: "hand05", scale: scale5Standard, dimension: "hand" },
+        { id: 95, page: 5, text: "Ketika performa luaran saya memburuk, saya secara refleks mengambinghitamkan faktor kondisi eksternal.", label: "hand06", scale: scale5Standard, dimension: "hand" },
+        { id: 96, page: 5, text: "Saya berulang kali terjebak dalam masalah pelik/hambatan yang sama dalam operasional harian.", label: "hand07", scale: scale5Standard, dimension: "hand" },
+        { id: 97, page: 5, text: "Saya mengakui bahwa keputusan atau perkataan saya berpotensi menyulut miskomunikasi/konflik.", label: "hand08", scale: scale5Standard, dimension: "hand" },
+        { id: 98, page: 5, text: "Pikiran cemas memikirkan tenggat waktu kantor sering kali merusak siklus kualitas tidur malam saya.", label: "hand09", scale: scale5Standard, dimension: "hand" },
+        { id: 99, page: 5, text: "Saya cenderung membangun rasionalisasi pembenaran diri ketika gagal memenuhi janji target kerja.", label: "hand10", scale: scale5Standard, dimension: "hand" },
+        { id: 100, page: 5, text: "Saya memiliki keyakinan penuh terhadap kompetensi saya untuk menjinakkan krisis tak terduga.", label: "SE1", scale: scale4SE, dimension: "SE" },
+        { id: 101, page: 5, text: "Berkat kecerdikan daya upaya, situasi serumit apa pun di kantor selalu mampu saya urai solusinya.", label: "SE2", scale: scale4SE, dimension: "SE" },
+        { id: 102, page: 5, text: "Saat terpojok dalam pusaran masalah teknis, otak saya sanggup memikirkan jalan keluar terbaik.", label: "SE3", scale: scale4SE, dimension: "SE" },
+        { id: 103, page: 5, text: "Saya merasa memiliki ketangguhan psikologis yang cukup untuk mengendalikan apa pun tantangan kerja ke depan.", label: "SE4", scale: scale4SE, dimension: "SE" },
+        { id: 104, page: 5, text: "Saya selalu berikhtiar memelihara ekspektasi positif di tengah bayang-bayang situasi yang tidak menentu.", label: "optim1", scale: scale5Optim, dimension: "optim" },
+        { id: 105, page: 5, text: "Saya menyimpan keyakinan optimisme yang sangat kokoh perihal cerahnya masa depan karir saya.", label: "optim2", scale: scale5Optim, dimension: "optim" },
+        { id: 106, page: 5, text: "Saya sangat meyakini kearifan bahwa di balik setiap hantaman badai kesulitan pasti ada peluang kebaikan.", label: "optim3", scale: scale5Optim, dimension: "optim" },
+        { id: 107, page: 5, text: "Secara agregat kehidupan, saya berasumsi hal baik dan keberuntungan lebih mendominasi jalan hidup saya daripada nasib buruk.", label: "optim4", scale: scale5Optim, dimension: "optim" }
+    ];
+
+    
+    const dimensionsMeta = {
+        wp: { name: "Beban Tekanan Waktu (Work Pressure)", type: "Demand", max: 5 },
+        cogn: { name: "Tuntutan Konsentrasi & Kognitif", type: "Demand", max: 5 },
+        emo: { name: "Beban Gesekan Emosional", type: "Demand", max: 5 },
+        rolcon: { name: "Konflik Peran & Ekspektasi", type: "Demand", max: 5 },
+        hassle: { name: "Kendala Birokrasi Kantor", type: "Demand", max: 5 },
+        auto: { name: "Otonomi & Fleksibilitas Kerja", type: "Resource", max: 5 },
+        soc: { name: "Dukungan Sosial Rekan Kerja", type: "Resource", max: 5 },
+        feedb: { name: "Kejelasan Umpan Balik Kinerja", type: "Resource", max: 5 },
+        coach: { name: "Kualitas Pendampingan Atasan", type: "Resource", max: 5 },
+        oppor: { name: "Peluang Pengembangan Diri", type: "Resource", max: 5 },
+        strength: { name: "Optimalisasi Potensi Bakat", type: "PersResource", max: 7 },
+        WE: { name: "Keterikatan Kerja (Work Engagement)", type: "Wellbeing", max: 7 },
+        EX: { name: "Tingkat Kelelahan Kerja (Exhaustion)", type: "Wellbeing", max: 4 },
+        inrole: { name: "Pemenuhan Target Baku (In-Role)", type: "Performance", max: 7 },
+        extra: { name: "Kontribusi Sukarela (Extra-Role)", type: "Performance", max: 7 },
+        JC: { name: "Inisiatif Modifikasi Tugas (Job Crafting)", type: "Behavior", max: 5 },
+        hand: { name: "Kecenderungan Hambatan Diri", type: "Behavior", max: 5 },
+        SE: { name: "Keyakinan Kompetensi (Self-Efficacy)", type: "PersResource", max: 4 },
+        optim: { name: "Sikap Optimisme Harian", type: "PersResource", max: 5 }
+    };
+
+    
+    function verifikasiPasswordAkses() {
+        const inputPass = document.getElementById('accessPassword').value.trim();
+        const mBrjln = String(new Date().getMonth() + 1).padStart(2, '0');
+        const passwordBenar = `jdr-${mBrjln}`;
+
+        if (inputPass === passwordBenar) {
+            document.getElementById('passwordError').style.display = 'none';
+            document.getElementById('pagePassword').classList.remove('active');
+            document.getElementById('page0').classList.add('active');
+            currentPage = 0;
+            periksaRiwayatLokal();
+        } else {
+            document.getElementById('passwordError').style.display = 'block';
+        }
+    }
+
+    
+    function periksaRiwayatLokal() {
+        if (localStorage.getItem('jdr_saved_data')) {
+            document.getElementById('historyBox').style.display = 'block';
+        }
+    }
+
+    function muatRiwayatAnalisisLokal() {
+        const saved = localStorage.getItem('jdr_saved_data');
+        if (saved) {
+            answersDataset = JSON.parse(saved);
+            hitungDanTampilkanSkor(answersDataset);
+        }
+    }
+
+    function hapusRiwayatAnalisisLokal() {
+        if (confirm("Apakah Anda yakin ingin menghapus riwayat pengisian terakhir dari perangkat ini?")) {
+            localStorage.removeItem('jdr_saved_data');
+            document.getElementById('historyBox').style.display = 'none';
+        }
+    }
+
+   
+    function resetKuesioner() {
+        if (confirm("Apakah Anda yakin ingin mengosongkan seluruh isian kuesioner ini? Semua jawaban yang belum disimpan akan hilang.")) {
+            document.getElementById('jdrForm').reset();
+            document.querySelectorAll('.option-item').forEach(el => el.classList.remove('selected'));
+            answersDataset = {};
+            navigateToPage(0);
+        }
+    }
+
+    
+    function renderQuestions() {
+        questions.forEach(q => {
+            const container = document.getElementById(`questionsContainerPage${q.page}`);
+            if (!container) return;
+
+            const block = document.createElement('div');
+            block.className = 'question-block';
+            block.setAttribute('data-label', q.label);
+
+            const textDiv = document.createElement('div');
+            textDiv.className = 'question-text';
+            textDiv.innerText = `${q.id}. ${q.text}`;
+            block.appendChild(textDiv);
+
+            const optionsDiv = document.createElement('div');
+            optionsDiv.className = 'options-container';
+
+            Object.keys(q.scale).forEach(val => {
+                const item = document.createElement('div');
+                item.className = 'option-item';
+                item.setAttribute('data-value', val);
+                
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = q.label;
+                radio.value = val;
+                radio.id = `q_${q.label}_${val}`;
+
+                const label = document.createElement('label');
+                label.htmlFor = `q_${q.label}_${val}`;
+                label.innerHTML = `<strong>${val}</strong><br>${q.scale[val]}`;
+
+                item.appendChild(radio);
+                item.appendChild(label);
+                
+                
+                item.addEventListener('click', (e) => {
+                    if (e.target.tagName !== 'INPUT') {
+                        radio.checked = true;
+                    }
+                    // Hapus kelas terpilih dari saudara sekandung
+                    optionsDiv.querySelectorAll('.option-item').forEach(el => el.classList.remove('selected'));
+                    item.classList.add('selected');
+                    document.getElementById('errorMessage').style.display = 'none';
+                });
+
+                optionsDiv.appendChild(item);
+            });
+
+            block.appendChild(optionsDiv);
+            container.appendChild(block);
+        });
+    }
+
+    
+    let currentPage = 'password';
+    const totalPages = 6; 
+
+    function navigateToPage(pageIndex) {
+        if (pageIndex > currentPage && currentPage !== 'password') {
+            if (!validateCurrentPage()) {
+                document.getElementById('errorMessage').style.display = 'block';
+                window.scrollTo(0, 0);
+                return;
+            }
+        }
+
+        document.getElementById('errorMessage').style.display = 'none';
+        
+        
+        if (currentPage === 'password') {
+            document.getElementById('pagePassword').classList.remove('active');
+        } else {
+            document.getElementById(`page${currentPage}`).classList.remove('active');
+        }
+        
+        
+        document.getElementById(`page${pageIndex}`).classList.add('active');
+        currentPage = pageIndex;
+
+        
+        const progressContainer = document.getElementById('progressContainer');
+        if (currentPage === 0 || currentPage === 7 || currentPage === 'password') {
+            progressContainer.style.display = 'none';
+        } else {
+            progressContainer.style.display = 'block';
+            const progressPercent = (currentPage / totalPages) * 100;
+            document.getElementById('progressBar').style.width = `${progressPercent}%`;
+        }
+        window.scrollTo(0, 0);
+    }
+
+    function validateCurrentPage() {
+        if (currentPage === 0 || currentPage === 'password') return true;
+        
+        const currentFormPage = document.getElementById(`page${currentPage}`);
+        
+        
+        const questionBlocks = currentFormPage.querySelectorAll('.question-block');
+        let allQuestionsAnswered = true;
+
+        questionBlocks.forEach(block => {
+            const label = block.getAttribute('data-label');
+            const checkedRadio = currentFormPage.querySelector(`input[name="${label}"]:checked`);
+            if (!checkedRadio) {
+                allQuestionsAnswered = false;
+                block.style.background = "#fdf2f2";
+            } else {
+                block.style.background = "transparent";
+            }
+        });
+
+        
+        if (currentPage === 6) {
+            const textFields = currentFormPage.querySelectorAll('input[type="text"], input[type="number"], select');
+            textFields.forEach(field => {
+                if (!field.value.trim()) {
+                    allQuestionsAnswered = false;
+                    field.style.borderColor = "#c0392b";
+                } else {
+                    field.style.borderColor = "var(--border-color)";
+                }
+            });
+
+            const radioNames = ['gender', 'fulltime', 'nature'];
+            radioNames.forEach(name => {
+                const checked = currentFormPage.querySelector(`input[name="${name}"]:checked`);
+                if (!checked) {
+                    allQuestionsAnswered = false;
+                }
+            });
+        }
+
+        return allQuestionsAnswered;
+    }
+
+    
+    let answersDataset = {};
+
+    function prosesSkoringAnalisis() {
+        if (!validateCurrentPage()) {
+            document.getElementById('errorMessage').style.display = 'block';
+            window.scrollTo(0, 0);
+            return;
+        }
+
+        const form = document.getElementById('jdrForm');
+        const formData = new FormData(form);
+        
+        
+        questions.forEach(q => {
+            answersDataset[q.label] = parseInt(formData.get(q.label));
+        });
+
+        
+        const demoKeys = ['gender', 'birth', 'marstat', 'educ', 'fulltime', 'nature', 'nameorg', 'namedepa', 'hours', 'tenure', 'supervi'];
+        demoKeys.forEach(key => {
+            answersDataset[key] = formData.get(key);
+        });
+
+        
+        localStorage.setItem('jdr_saved_data', JSON.stringify(answersDataset));
+
+        
+        hitungDanTampilkanSkor(answersDataset);
+    }
+
+    function hitungDanTampilkanSkor(dataset) {
+        
+        let dimensionScores = {};
+        Object.keys(dimensionsMeta).forEach(dKey => {
+            dimensionScores[dKey] = { sum: 0, count: 0, avg: 0 };
+        });
+
+        questions.forEach(q => {
+            if (dimensionScores[q.dimension]) {
+                dimensionScores[q.dimension].sum += dataset[q.label];
+                dimensionScores[q.dimension].count += 1;
+            }
+        });
+
+        Object.keys(dimensionScores).forEach(dKey => {
+            const d = dimensionScores[dKey];
+            d.avg = d.count > 0 ? (d.sum / d.count) : 0;
+        });
+
+        
+        const outputDiv = document.getElementById('resultsOutput');
+        outputDiv.innerHTML = ""; 
+
+        Object.keys(dimensionsMeta).forEach(dKey => {
+            const meta = dimensionsMeta[dKey];
+            const scoreObj = dimensionScores[dKey];
+            const avgScore = scoreObj.avg;
+            const maxVal = meta.max;
+            
+            
+            let percent = (avgScore / maxVal) * 100;
+            
+            
+            let level = "Sedang";
+            let classLevel = "score-medium";
+            let deskripsi = "";
+
+            const ratio = avgScore / maxVal;
+            if (ratio < 0.45) {
+                level = "Rendah";
+                classLevel = "score-low";
+            } else if (ratio > 0.75) {
+                level = "Tinggi";
+                classLevel = "score-high";
+            }
+
+            
+            if (meta.type === "Demand") {
+                deskripsi = level === "Tinggi" ? "Tingkat tekanan operasional terpantau tinggi. Anda disarankan melakukan penyeimbangan energi atau mengajukan restrukturisasi alur tugas." : "Tekanan tugas berada pada koridor aman dan kondusif bagi stabilitas mental.";
+            } else if (meta.type === "Resource" || meta.type === "PersResource") {
+                deskripsi = level === "Rendah" ? "Aspek pendukung operasional ini tergolong minim. Diperlukan koordinasi internal untuk mendongkrak fasilitas proteksi stres kerja." : "Fasilitas penunjang atau daya resiliensi internal Anda sangat memadai guna menunjang produktivitas.";
+            } else if (meta.type === "Wellbeing") {
+                if (dKey === "WE") {
+                    deskripsi = level === "Tinggi" ? "Keterikatan psikologis Anda dengan perusahaan sangat prima, memicu performa optimal secara berkelanjutan." : "Motivasi kerja terindikasi mengalami penurunan fase stagnan harian.";
+                } else {
+                    deskripsi = level === "Tinggi" ? "Waspada! Sinyal kelelahan psikis (burnout) berada di zona merah. Segera lakukan manajemen relaksasi atau konsultasi." : "Tingkat keletihan fisik mental pasca-kerja terpantau berada di batas normal.";
+                }
+            } else {
+                deskripsi = level === "Tinggi" ? "Capaian luaran kerja Anda sangat luar biasa dalam menyokong akselerasi kinerja organisasi." : "Efektivitas kontribusi tugas masih berada di koridor standar operasional.";
+            }
+
+            const card = document.createElement('div');
+            card.className = 'dimension-card';
+            card.innerHTML = `
+                <div class="dimension-header">
+                    <div class="dimension-title">${meta.name}</div>
+                    <div class="dimension-score ${classLevel}">${level} (${avgScore.toFixed(2)} / ${maxVal})</div>
+                </div>
+                <div class="chart-track">
+                    <div class="chart-fill" style="width: ${percent}%; background-color: ${level==='Tinggi'?'#27ae60':level==='Rendah'?'#c0392b':'#e67e22'}"></div>
+                </div>
+                <div class="analysis-text">${deskripsi}</div>
+            `;
+            outputDiv.appendChild(card);
+        });
+
+        
+        document.getElementById('downloadCsvBtn').onclick = () => eksporDatasetCSV(dataset);
+        document.getElementById('printReportBtn').onclick = () => window.print();
+
+        navigateToPage(7);
+    }
+
+    
+    function eksporDatasetCSV(dataObj) {
+        const headers = Object.keys(dataObj);
+        const rows = Object.values(dataObj).map(val => {
+            let cleanVal = val ? val.toString().replace(/"/g, '""') : '';
+            return `"${cleanVal}"`;
+        });
+
+        const csvContent = "data:text/csv;charset=utf-8," 
+            + headers.join(",") + "\n" 
+            + rows.join(",");
+
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        
+        const dateStr = new Date().toISOString().slice(0,10).replace(/-/g,"");
+        link.setAttribute("download", `Dataset_Murni_JDR_${dateStr}.csv`);
+        document.body.appendChild(link);
+        
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    // FUNGSI JS ISI DATA DUMMY SAMPEL INTERAKTIF SECARA PROGRAMMATIS
+    function isiDataSampelDummy() {
+        questions.forEach(q => {
+            const keys = Object.keys(q.scale);
+            const randomKey = keys[Math.floor(Math.random() * keys.length)];
+            const radio = document.getElementById(`q_${q.label}_${randomKey}`);
+            if (radio) {
+                radio.checked = true;
+                const optionsContainer = radio.closest('.options-container');
+                if (optionsContainer) {
+                    optionsContainer.querySelectorAll('.option-item').forEach(el => el.classList.remove('selected'));
+                }
+                radio.closest('.option-item').classList.add('selected');
+            }
+        });
+
+        const form = document.getElementById('jdrForm');
+        
+        const genderRadio = form.querySelector('input[name="gender"][value="Pria"]');
+        if(genderRadio) genderRadio.checked = true;
+        
+        const fulltimeRadio = form.querySelector('input[name="fulltime"][value="Penuh Waktu"]');
+        if(fulltimeRadio) fulltimeRadio.checked = true;
+        
+        const natureRadio = form.querySelector('input[name="nature"][value="Berinteraksi dengan Manusia"]');
+        if(natureRadio) natureRadio.checked = true;
+
+        form.querySelector('input[name="birth"]').value = 1990;
+        form.querySelector('select[name="marstat"]').value = "Menikah, tidak ada anak";
+        form.querySelector('select[name="educ"]').value = "Sarjana S1";
+        form.querySelector('input[name="nameorg"]').value = "PT Aneka Sampel Nusantara";
+        form.querySelector('input[name="namedepa"]').value = "Divisi Human Capital";
+        form.querySelector('input[name="hours"]').value = 40;
+        form.querySelector('input[name="tenure"]').value = 2021;
+        form.querySelector('select[name="supervi"]').value = "1-2 orang";
+        
+        document.getElementById('errorMessage').style.display = 'none';
+    }
+
+    // FUNGSI MENGHAPUS SELURUH VALUE ISI DATA SAMPEL DUMMY
+    function hapusDataSampelDummy() {
+        document.getElementById('jdrForm').reset();
+        document.querySelectorAll('.option-item').forEach(el => el.classList.remove('selected'));
+        answersDataset = {};
+        document.getElementById('errorMessage').style.display = 'none';
+    }
+
+    window.onload = function() {
+        renderQuestions();
+        
+        
+        document.getElementById('accessPassword').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                verifikasiPasswordAkses();
+            }
+        });
+    };
+</script>
+
+</body>
+</html>
